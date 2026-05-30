@@ -1,0 +1,20 @@
+/tmp/arte-ref/supabase_schema_update.sql
+/tmp/arte-ref/supabase/snippets/Untitled query 685.sql
+/tmp/arte-ref/supabase/snippets/Untitled query 254.sql
+/tmp/arte-ref/supabase/snippets/Untitled query 221.sql
+/tmp/arte-ref/supabase/migrations/20260412193000_add_overtime_invoice_fields.sql
+/tmp/arte-ref/supabase/migrations/20260427000000_add_meetings_and_drives.sql
+/tmp/arte-ref/supabase/migrations/20260412100000_add_invoice_type_and_status.sql
+/tmp/arte-ref/supabase/migrations/20260413000000_create_discussion_schema.sql
+/tmp/arte-ref/supabase/migrations/20260404102446_create_profiles_table.sql
+/tmp/arte-ref/supabase/migrations/20260405083409_add_gallery_and_discounts.sql
+/tmp/arte-ref/supabase/migrations/20260413010000_fix_profiles_policy_recursion.sql
+/tmp/arte-ref/supabase/migrations/20260427000001_add_client_invoice_delete_policy.sql
+/tmp/arte-ref/supabase/migrations/20260411171700_update_booking_fields.sql
+/tmp/arte-ref/supabase/migrations/20260412000000_update_booking_status_and_rls.sql
+/tmp/arte-ref/supabase/migrations/20260412201500_add_admin_invoice_write_policy.sql
+/tmp/arte-ref/supabase/migrations/20260412213000_add_package_image_url.sql
+/tmp/arte-ref/supabase/migrations/20260413003000_add_profile_visibility_for_discussion.sql
+/tmp/arte-ref/supabase/migrations/20260404111533_create_booking_schema.sql
+/tmp/arte-ref/supabase/seed.sql
+/tmp/arte-ref/CLAUDE.md

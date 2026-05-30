@@ -1,26 +1,126 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  --radius: 0.625rem;
+
+  /* Brand Arte Visual — light */
+  --background: #f4f6fb;
+  --foreground: #162033;
+  --card: #ffffff;
+  --card-foreground: #162033;
+  --popover: #ffffff;
+  --popover-foreground: #162033;
+  --primary: #2f6fed;
+  --primary-foreground: #f8faff;
+  --secondary: #edf1f7;
+  --secondary-foreground: #162033;
+  --muted: #edf1f7;
+  --muted-foreground: #5b667a;
+  --accent: #e8f0ff;
+  --accent-foreground: #1d4ed8;
+  --destructive: #d14343;
+  --destructive-foreground: #ffffff;
+  --border: #d9e1ec;
+  --input: #d9e1ec;
+  --ring: #2f6fed;
+}
+
+.dark {
+  /* Brand Arte Visual — dark */
+  --background: #0c1220;
+  --foreground: #f3f6fb;
+  --card: #161f2f;
+  --card-foreground: #f3f6fb;
+  --popover: #161f2f;
+  --popover-foreground: #f3f6fb;
+  --primary: #6ea8ff;
+  --primary-foreground: #0e1c34;
+  --secondary: #1b2638;
+  --secondary-foreground: #f3f6fb;
+  --muted: #1b2638;
+  --muted-foreground: #b5c0d4;
+  --accent: #102341;
+  --accent-foreground: #8fb9ff;
+  --destructive: #ff8a8a;
+  --destructive-foreground: #0c1220;
+  --border: #2a3850;
+  --input: #2a3850;
+  --ring: #6ea8ff;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Animasi splash screen */
+@keyframes av-fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes av-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.av-animate-up {
+  animation: av-fade-in-up 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.av-animate-in {
+  opacity: 0;
+  animation: av-fade-in 0.5s ease-out forwards;
+}
+
+/* Leaflet: pastikan tile & kontrol di bawah overlay UI (dialog/sheet z-50) */
+.leaflet-container {
+  z-index: 0;
+}
+.leaflet-pane,
+.leaflet-top,
+.leaflet-bottom {
+  z-index: 1;
 }
