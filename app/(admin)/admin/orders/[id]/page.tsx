@@ -39,6 +39,7 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
 import {
@@ -1076,6 +1077,10 @@ function CreateInvoiceDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Buat Invoice</DialogTitle>
+          <DialogDescription>
+            Pilih jenis tagihan lalu lengkapi nominalnya untuk menerbitkan
+            invoice baru.
+          </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
           <div className="flex flex-col gap-1.5">

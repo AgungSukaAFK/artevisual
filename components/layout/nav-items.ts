@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   Package,
   Users,
+  Mail,
   type LucideIcon,
 } from "lucide-react";
 
@@ -30,5 +31,6 @@ export const ADMIN_NAV: NavItem[] = [
   { href: "/admin/packages", label: "Paket", icon: Package },
   { href: "/admin/gallery", label: "Galeri", icon: Images },
   { href: "/admin/users", label: "Klien", icon: Users },
+  { href: "/admin/email", label: "Email Blast", icon: Mail },
   { href: "/admin/settings", label: "Pengaturan", icon: Settings },
 ];

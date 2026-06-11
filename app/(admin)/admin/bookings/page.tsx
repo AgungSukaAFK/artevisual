@@ -117,7 +117,7 @@ export default function AdminBookingsPage() {
         ) : (
           <div className="space-y-3">
             {filtered.map((b) => (
-              <Link key={b.id} href={`/admin/orders/${b.id}`}>
+              <Link key={b.id} href={`/admin/orders/${b.id}`} className="block">
                 <Card className="transition-colors hover:border-primary/50">
                   <CardContent className="flex items-center justify-between gap-4">
                     <div className="min-w-0">

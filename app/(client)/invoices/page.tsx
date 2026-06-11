@@ -65,7 +65,7 @@ export default function InvoicesPage() {
           </Card>
         ) : (
           invoices.map((inv) => (
-            <Link key={inv.id} href={`/invoices/${inv.id}`}>
+            <Link key={inv.id} href={`/invoices/${inv.id}`} className="block">
               <Card className="transition-colors hover:border-primary/50">
                 <CardContent className="flex items-center justify-between gap-4">
                   <div className="min-w-0">

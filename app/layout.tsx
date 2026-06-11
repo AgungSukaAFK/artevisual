@@ -28,10 +28,36 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="id"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
+      <head>
+        {/*
+          Guard terhadap crash "Failed to execute 'removeChild'/'insertBefore' on
+          'Node'" yang dipicu oleh ekstensi penerjemah (mis. Google Translate)
+          yang memutasi text node di luar kendali React. Patch ini membuat kedua
+          operasi DOM tahan banting saat node sudah dipindah/dihapus translator.
+          Lihat: https://github.com/facebook/react/issues/11538
+        */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function () {
+  if (typeof Node !== 'function' || !Node.prototype) return;
+  var removeChild = Node.prototype.removeChild;
+  Node.prototype.removeChild = function (child) {
+    if (child.parentNode !== this) return child;
+    return removeChild.apply(this, arguments);
+  };
+  var insertBefore = Node.prototype.insertBefore;
+  Node.prototype.insertBefore = function (newNode, referenceNode) {
+    if (referenceNode && referenceNode.parentNode !== this) return newNode;
+    return insertBefore.apply(this, arguments);
+  };
+})();`,
+          }}
+        />
+      </head>
       <body className="min-h-full flex flex-col">
         <ThemeProvider
           attribute="class"

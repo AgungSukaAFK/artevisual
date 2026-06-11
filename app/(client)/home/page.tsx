@@ -144,7 +144,7 @@ export default function ClientHomePage() {
         ) : (
           <div className="space-y-3">
             {bookings.map((b) => (
-              <Link key={b.id} href={`/orders/${b.id}`}>
+              <Link key={b.id} href={`/orders/${b.id}`} className="block">
                 <Card className="transition-colors hover:border-primary/50">
                   <CardContent className="flex items-center justify-between gap-4">
                     <div className="min-w-0">

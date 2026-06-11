@@ -33,6 +33,8 @@ export interface Profile {
   phone_number: string | null;
   role: Role;
   created_at?: string;
+  email_opt_in?: boolean;
+  unsubscribe_token?: string;
 }
 
 export interface Package {
