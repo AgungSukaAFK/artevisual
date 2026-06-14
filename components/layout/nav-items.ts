@@ -34,3 +34,10 @@ export const ADMIN_NAV: NavItem[] = [
   { href: "/admin/email", label: "Email Blast", icon: Mail },
   { href: "/admin/settings", label: "Pengaturan", icon: Settings },
 ];
+
+export const OWNER_NAV: NavItem[] = [
+  { href: "/admin", label: "Laporan", icon: LayoutDashboard },
+  { href: "/admin/bookings", label: "Pesanan", icon: Calendar },
+  { href: "/admin/users", label: "Klien", icon: Users },
+  { href: "/admin/email", label: "Email", icon: Mail },
+];

@@ -40,7 +40,8 @@ export default function LoginPage() {
       .single();
 
     toast.success("Berhasil masuk");
-    router.replace(profile?.role === "admin" ? "/admin" : "/home");
+    const adminLike = profile?.role === "admin" || profile?.role === "owner";
+    router.replace(adminLike ? "/admin" : "/home");
   }
 
   return (

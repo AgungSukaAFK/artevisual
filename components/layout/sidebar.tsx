@@ -6,7 +6,11 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
-import { CLIENT_NAV, ADMIN_NAV } from "@/components/layout/nav-items";
+import {
+  CLIENT_NAV,
+  ADMIN_NAV,
+  OWNER_NAV,
+} from "@/components/layout/nav-items";
 import { AvatarInitials } from "@/components/ui/avatar-initials";
 
 function isActive(pathname: string, href: string) {
@@ -17,7 +21,12 @@ function isActive(pathname: string, href: string) {
 export function Sidebar() {
   const pathname = usePathname();
   const { profile } = useAuth();
-  const items = pathname.startsWith("/admin") ? ADMIN_NAV : CLIENT_NAV;
+  const isAdminArea = pathname.startsWith("/admin");
+  const items = isAdminArea
+    ? profile?.role === "owner"
+      ? OWNER_NAV
+      : ADMIN_NAV
+    : CLIENT_NAV;
 
   return (
     <aside className="hidden w-64 shrink-0 flex-col border-r bg-card md:flex">
@@ -50,7 +59,10 @@ export function Sidebar() {
       <div className="space-y-3 border-t p-4">
         {profile && (
           <div className="flex items-center gap-3 px-2 py-1.5 rounded-xl bg-muted/20 border border-border/40">
-            <AvatarInitials name={profile.full_name ?? "Pengguna"} className="size-9 text-xs" />
+            <AvatarInitials
+              name={profile.full_name ?? "Pengguna"}
+              className="size-9 text-xs"
+            />
             <div className="min-w-0 flex-1">
               <p className="truncate text-xs font-black text-foreground">
                 {profile.full_name ?? "Pengguna"}

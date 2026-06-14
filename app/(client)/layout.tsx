@@ -23,7 +23,8 @@ export default async function ClientLayout({
     .eq("id", user.id)
     .single();
 
-  if (profile?.role === "admin") redirect("/admin");
+  if (profile?.role === "admin" || profile?.role === "owner")
+    redirect("/admin");
 
   return (
     <div className="flex h-screen overflow-hidden bg-background">

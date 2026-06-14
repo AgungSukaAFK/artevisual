@@ -44,9 +44,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [onlineUsers, setOnlineUsers] = useState<OnlineUser[]>([]);
-  const presenceChannelRef = useRef<ReturnType<
-    typeof supabase.channel
-  > | null>(null);
+  const presenceChannelRef = useRef<ReturnType<typeof supabase.channel> | null>(
+    null,
+  );
 
   async function fetchProfile(userId: string, currentUser?: User | null) {
     const { data } = await supabase
@@ -59,18 +59,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setRole((data.role as Role) ?? null);
       setProfile(data as Profile);
 
-      // Sync metadata if role is admin but user metadata doesn't reflect it.
-      // This fixes the RLS policy that queries user_metadata.role
+      // Sync metadata role agar konsisten dengan profiles.role.
+      // Ini penting untuk policy RLS yang membaca user_metadata.role.
       if (
-        data.role === "admin" &&
+        (data.role === "admin" || data.role === "owner") &&
         currentUser &&
-        currentUser.user_metadata?.role !== "admin"
+        currentUser.user_metadata?.role !== data.role
       ) {
-        supabase.auth.updateUser({
-          data: { role: "admin" }
-        }).then(() => {
-          supabase.auth.refreshSession();
-        });
+        supabase.auth
+          .updateUser({
+            data: { role: data.role },
+          })
+          .then(() => {
+            supabase.auth.refreshSession();
+          });
       }
     }
     setIsLoading(false);

@@ -1,6 +1,6 @@
 // Tipe data domain Arte Visual — sesuai schema Supabase (lihat supabase/migrations + snippets).
 
-export type Role = "client" | "admin";
+export type Role = "client" | "admin" | "owner";
 
 export type BookingStatus =
   | "pending"
@@ -70,7 +70,10 @@ export interface Booking {
   created_at?: string;
   // Relasi (opsional saat di-join)
   packages?: Pick<Package, "id" | "name" | "price" | "image_url"> | null;
-  profiles?: Pick<Profile, "id" | "full_name" | "email" | "phone_number"> | null;
+  profiles?: Pick<
+    Profile,
+    "id" | "full_name" | "email" | "phone_number"
+  > | null;
 }
 
 export interface Invoice {

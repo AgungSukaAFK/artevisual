@@ -1,5 +1,6 @@
 import { Mail } from "lucide-react";
 
+import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PageHeader } from "@/components/page-header";
 import {
@@ -25,6 +26,16 @@ type Campaign = {
 };
 
 export default async function AdminEmailPage() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const { data: profile } = user
+    ? await supabase.from("profiles").select("role").eq("id", user.id).single()
+    : { data: null };
+
+  const isOwner = profile?.role === "owner";
   const admin = createAdminClient();
 
   const [{ count }, { data: campaigns }] = await Promise.all([
@@ -35,7 +46,9 @@ export default async function AdminEmailPage() {
       .not("email", "is", null),
     admin
       .from("email_campaigns")
-      .select("id, subject, recipient_count, sent_count, failed_count, created_at")
+      .select(
+        "id, subject, recipient_count, sent_count, failed_count, created_at",
+      )
       .order("created_at", { ascending: false })
       .limit(20),
   ]);
@@ -47,11 +60,15 @@ export default async function AdminEmailPage() {
     <div>
       <PageHeader
         title="Email Blast"
-        description="Kirim email promosi ke seluruh klien terdaftar."
+        description={
+          isOwner
+            ? "Pantau performa campaign email yang sudah dikirim."
+            : "Kirim email promosi ke seluruh klien terdaftar."
+        }
       />
 
       <div className="mx-auto max-w-3xl space-y-6 p-6">
-        <EmailBlastForm recipientCount={recipientCount} />
+        {!isOwner && <EmailBlastForm recipientCount={recipientCount} />}
 
         <Card>
           <CardHeader>

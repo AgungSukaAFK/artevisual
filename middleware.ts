@@ -13,6 +13,12 @@ const CLIENT_ROUTES = [
   "/discussion",
 ];
 const ADMIN_PREFIX = "/admin";
+const OWNER_ALLOWED_PATHS = [
+  "/admin",
+  "/admin/bookings",
+  "/admin/users",
+  "/admin/email",
+];
 const AUTH_ROUTES = ["/login", "/register"];
 
 export async function middleware(request: NextRequest) {
@@ -64,6 +70,53 @@ export async function middleware(request: NextRequest) {
     const url = request.nextUrl.clone();
     url.pathname = "/";
     return NextResponse.redirect(url);
+  }
+
+  // Guard berbasis role untuk area client/admin dan redirect dari root.
+  if (user && (pathname === "/" || isClientRoute || isAdminRoute)) {
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", user.id)
+      .single();
+    const role = profile?.role;
+
+    if (pathname === "/") {
+      const url = request.nextUrl.clone();
+      if (role === "admin" || role === "owner") {
+        url.pathname = "/admin";
+        return NextResponse.redirect(url);
+      }
+      if (role === "client") {
+        url.pathname = "/home";
+        return NextResponse.redirect(url);
+      }
+    }
+
+    if (isClientRoute && role !== "client") {
+      const url = request.nextUrl.clone();
+      url.pathname = role === "admin" || role === "owner" ? "/admin" : "/";
+      return NextResponse.redirect(url);
+    }
+
+    if (isAdminRoute) {
+      if (role === "client") {
+        const url = request.nextUrl.clone();
+        url.pathname = "/home";
+        return NextResponse.redirect(url);
+      }
+
+      if (role === "owner") {
+        const isOwnerAllowed = OWNER_ALLOWED_PATHS.some(
+          (p) => pathname === p || pathname.startsWith(p + "/"),
+        );
+        if (!isOwnerAllowed) {
+          const url = request.nextUrl.clone();
+          url.pathname = "/admin";
+          return NextResponse.redirect(url);
+        }
+      }
+    }
   }
 
   return supabaseResponse;

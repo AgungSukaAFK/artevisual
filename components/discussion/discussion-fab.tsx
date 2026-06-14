@@ -17,7 +17,7 @@ export function DiscussionFAB() {
   const [open, setOpen] = useState(false);
   const [hasSelection, setHasSelection] = useState(false);
 
-  if (!role) return null;
+  if (!role || role === "owner") return null;
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -30,10 +30,15 @@ export function DiscussionFAB() {
         <MessageCircle className="size-6" />
       </button>
 
-      <SheetContent side="right" className="w-full gap-0 p-0 sm:max-w-md flex flex-col h-full bg-background border-l shadow-2xl">
+      <SheetContent
+        side="right"
+        className="w-full gap-0 p-0 sm:max-w-md flex flex-col h-full bg-background border-l shadow-2xl"
+      >
         {!hasSelection && (
           <SheetHeader className="p-4 border-b shrink-0">
-            <SheetTitle className="text-sm font-black">{role === "admin" ? "Diskusi Klien" : "Diskusi"}</SheetTitle>
+            <SheetTitle className="text-sm font-black">
+              {role === "admin" ? "Diskusi Klien" : "Diskusi"}
+            </SheetTitle>
           </SheetHeader>
         )}
         <div className="flex-1 min-h-0 flex flex-col">

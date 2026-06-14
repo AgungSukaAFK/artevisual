@@ -25,7 +25,7 @@ export interface Conversation {
 
 export interface OnlineUser {
   user_id: string;
-  role: "client" | "admin";
+  role: "client" | "admin" | "owner";
   full_name: string | null;
 }
 

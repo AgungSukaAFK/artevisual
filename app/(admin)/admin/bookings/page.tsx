@@ -22,6 +22,7 @@ import {
   BOOKING_STATUS_LABEL,
   BOOKING_STATUS_CLASS,
 } from "@/lib/format";
+import { useAuth } from "@/context/AuthContext";
 import type { Booking, BookingStatus } from "@/types";
 
 const STATUS_FILTERS: { value: string; label: string }[] = [
@@ -37,6 +38,8 @@ const STATUS_FILTERS: { value: string; label: string }[] = [
 
 export default function AdminBookingsPage() {
   const supabase = createClient();
+  const { role } = useAuth();
+  const isOwner = role === "owner";
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
   const [status, setStatus] = useState("all");
@@ -116,8 +119,8 @@ export default function AdminBookingsPage() {
           </Card>
         ) : (
           <div className="space-y-3">
-            {filtered.map((b) => (
-              <Link key={b.id} href={`/admin/orders/${b.id}`} className="block">
+            {filtered.map((b) => {
+              const card = (
                 <Card className="transition-colors hover:border-primary/50">
                   <CardContent className="flex items-center justify-between gap-4">
                     <div className="min-w-0">
@@ -134,14 +137,28 @@ export default function AdminBookingsPage() {
                     </div>
                     <Badge
                       variant="secondary"
-                      className={BOOKING_STATUS_CLASS[b.status as BookingStatus]}
+                      className={
+                        BOOKING_STATUS_CLASS[b.status as BookingStatus]
+                      }
                     >
                       {BOOKING_STATUS_LABEL[b.status as BookingStatus]}
                     </Badge>
                   </CardContent>
                 </Card>
-              </Link>
-            ))}
+              );
+
+              if (isOwner) return <div key={b.id}>{card}</div>;
+
+              return (
+                <Link
+                  key={b.id}
+                  href={`/admin/orders/${b.id}`}
+                  className="block"
+                >
+                  {card}
+                </Link>
+              );
+            })}
           </div>
         )}
       </div>
