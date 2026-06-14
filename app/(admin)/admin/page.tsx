@@ -128,7 +128,7 @@ export default function AdminDashboardPage() {
 
       if (isCancelled) return;
 
-      const bookings = (bookingsRes.data ?? []) as Array<{
+      const bookings = (bookingsRes.data ?? []) as unknown as Array<{
         id: string;
         status: Booking["status"];
         total_amount: number | null;

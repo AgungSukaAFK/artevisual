@@ -18,7 +18,7 @@ export async function createClient() {
               cookieStore.set(name, value, options),
             );
           } catch {
-            // Dipanggil dari Server Component — diabaikan, middleware yang refresh cookie.
+            // Dipanggil dari Server Component — diabaikan, proxy yang refresh cookie.
           }
         },
       },
