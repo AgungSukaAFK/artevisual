@@ -2,7 +2,25 @@ import "server-only";
 
 import { Resend } from "resend";
 
-export const resend = new Resend(process.env.RESEND_API_KEY!);
+let _resend: Resend | null = null;
+
+/**
+ * Resend client secara lazy. `new Resend()` akan melempar bila API key kosong,
+ * jadi JANGAN dikonstruksi di top-level modul — kalau tidak, sekadar meng-import
+ * modul ini (mis. saat membuka halaman Email Blast) bakal crash bila
+ * `RESEND_API_KEY` belum diset di environment. Key hanya benar-benar dibutuhkan
+ * saat mengirim email.
+ */
+export function getResend(): Resend {
+  if (!_resend) {
+    const apiKey = process.env.RESEND_API_KEY;
+    if (!apiKey) {
+      throw new Error("RESEND_API_KEY belum dikonfigurasi di environment server.");
+    }
+    _resend = new Resend(apiKey);
+  }
+  return _resend;
+}
 
 /** Alamat pengirim, mis. `Arte Visual <promo@domainmu.com>`. */
 export const EMAIL_FROM = process.env.EMAIL_FROM!;

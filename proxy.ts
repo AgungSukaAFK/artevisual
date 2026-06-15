@@ -18,6 +18,7 @@ const OWNER_ALLOWED_PATHS = [
   "/admin/bookings",
   "/admin/users",
   "/admin/email",
+  "/admin/settings",
 ];
 const AUTH_ROUTES = ["/login", "/register"];
 

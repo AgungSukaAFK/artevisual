@@ -40,4 +40,5 @@ export const OWNER_NAV: NavItem[] = [
   { href: "/admin/bookings", label: "Pesanan", icon: Calendar },
   { href: "/admin/users", label: "Klien", icon: Users },
   { href: "/admin/email", label: "Email", icon: Mail },
+  { href: "/admin/settings", label: "Pengaturan", icon: Settings },
 ];

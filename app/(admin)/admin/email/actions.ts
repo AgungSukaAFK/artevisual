@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { resend, EMAIL_FROM, buildEmailHtml, type EmailImage } from "@/lib/email";
+import { getResend, EMAIL_FROM, buildEmailHtml, type EmailImage } from "@/lib/email";
 
 export type BlastResult =
   | { ok: true; total: number; sent: number; failed: number }
@@ -66,6 +66,18 @@ export async function sendEmailBlast(
   const valid = (recipients ?? []).filter((r) => r.email);
   if (valid.length === 0)
     return { ok: false, error: "Tidak ada penerima yang aktif." };
+
+  // Inisialisasi Resend di sini (bukan top-level) supaya halaman tidak crash
+  // saat dibuka; key hanya dibutuhkan ketika benar-benar mengirim.
+  let resend;
+  try {
+    resend = getResend();
+  } catch {
+    return {
+      ok: false,
+      error: "Layanan email belum dikonfigurasi (RESEND_API_KEY belum diset).",
+    };
+  }
 
   const origin = await getOrigin();
 
