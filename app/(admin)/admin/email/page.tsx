@@ -8,11 +8,13 @@ import {
   CardHeader,
   CardTitle,
   CardDescription,
+  CardAction,
   CardContent,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { formatTanggalJam } from "@/lib/format";
 import { EmailBlastForm } from "./email-blast-form";
+import { EmailReportDialog } from "./email-report-dialog";
 
 export const dynamic = "force-dynamic";
 
@@ -74,6 +76,11 @@ export default async function AdminEmailPage() {
           <CardHeader>
             <CardTitle>Riwayat Pengiriman</CardTitle>
             <CardDescription>20 campaign terakhir.</CardDescription>
+            {isOwner && (
+              <CardAction>
+                <EmailReportDialog />
+              </CardAction>
+            )}
           </CardHeader>
           <CardContent>
             {history.length === 0 ? (
