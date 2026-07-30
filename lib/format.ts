@@ -9,7 +9,13 @@ export function formatRupiah(value: number | null | undefined): string {
 /** Format tanggal ISO/date string ke "30 Mei 2026". */
 export function formatTanggal(value: string | null | undefined): string {
   if (!value) return "-";
-  const d = new Date(value);
+  // Kolom date-only ("YYYY-MM-DD") harus di-parse sebagai tanggal lokal, bukan
+  // UTC — `new Date("YYYY-MM-DD")` dianggap UTC midnight oleh spec, sehingga
+  // bisa mundur satu hari saat ditampilkan di timezone barat dari UTC.
+  const dateOnly = /^\d{4}-\d{2}-\d{2}$/.exec(value);
+  const d = dateOnly
+    ? new Date(Number(value.slice(0, 4)), Number(value.slice(5, 7)) - 1, Number(value.slice(8, 10)))
+    : new Date(value);
   if (Number.isNaN(d.getTime())) return "-";
   return d.toLocaleDateString("id-ID", {
     day: "numeric",
