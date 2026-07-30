@@ -107,7 +107,7 @@ export default function AdminDashboardPage() {
   const { role } = useAuth();
   const isOwner = role === "owner";
 
-  const [rangeDays, setRangeDays] = useState<string>("30");
+  const [rangeDays, setRangeDays] = useState<string>("all");
   const [stats, setStats] = useState<ReportStats | null>(null);
   const [packagePerformance, setPackagePerformance] = useState<
     PackagePerformance[]
