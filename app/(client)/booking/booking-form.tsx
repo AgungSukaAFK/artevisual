@@ -54,6 +54,8 @@ export default function BookingForm() {
   const [isWhatsapp, setIsWhatsapp] = useState(true);
   const [instagrams, setInstagrams] = useState<string[]>([""]);
   const [submitting, setSubmitting] = useState(false);
+  const [dateFull, setDateFull] = useState(false);
+  const [checkingDate, setCheckingDate] = useState(false);
 
   const handleIgChange = (index: number, val: string) => {
     const updated = [...instagrams];
@@ -84,6 +86,26 @@ export default function BookingForm() {
     if (profile?.phone_number) setPhone(profile.phone_number);
   }, [profile?.phone_number]);
 
+  useEffect(() => {
+    if (!eventDate) {
+      setDateFull(false);
+      return;
+    }
+    let cancelled = false;
+    setCheckingDate(true);
+    supabase
+      .rpc("confirmed_bookings_count", { p_date: eventDate })
+      .then(({ data }) => {
+        if (cancelled) return;
+        setDateFull((data ?? 0) >= 3);
+        setCheckingDate(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [eventDate]);
+
   const selectedPackage = useMemo(
     () => packages.find((p) => p.id === packageId) ?? null,
     [packages, packageId],
@@ -100,6 +122,10 @@ export default function BookingForm() {
     if (!packageId) return toast.error("Pilih paket terlebih dahulu");
     if (!eventDate) return toast.error("Pilih tanggal acara");
     if (!location.trim()) return toast.error("Tentukan lokasi acara");
+    if (dateFull)
+      return toast.error(
+        "Tanggal ini sudah penuh (3 pesanan terkonfirmasi). Silakan pilih tanggal lain.",
+      );
 
     setSubmitting(true);
     const instagramAccounts = instagrams
@@ -165,6 +191,11 @@ export default function BookingForm() {
             onChange={(e) => setEventDate(e.target.value)}
             required
           />
+          {eventDate && dateFull && (
+            <p className="text-xs font-medium text-destructive">
+              Tanggal ini sudah penuh (3 pesanan terkonfirmasi). Silakan pilih tanggal lain.
+            </p>
+          )}
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="time">Jam Mulai (opsional)</Label>
@@ -277,7 +308,11 @@ export default function BookingForm() {
         </div>
       )}
 
-      <Button type="submit" disabled={submitting} className="w-full">
+      <Button
+        type="submit"
+        disabled={submitting || checkingDate || dateFull}
+        className="w-full"
+      >
         {submitting && <Loader2 className="animate-spin" />}
         Kirim Booking
       </Button>

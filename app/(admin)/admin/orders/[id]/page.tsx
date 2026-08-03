@@ -92,6 +92,7 @@ export default function AdminOrderDetailPage() {
   const [meetings, setMeetings] = useState<MeetingRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [updatingStatus, setUpdatingStatus] = useState(false);
+  const [dateCapacityFull, setDateCapacityFull] = useState(false);
 
   // Modals & form state
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -169,8 +170,29 @@ export default function AdminOrderDetailPage() {
     if (params.id) load();
   }, [params.id, load]);
 
+  useEffect(() => {
+    if (!booking || booking.status !== "pending") {
+      setDateCapacityFull(false);
+      return;
+    }
+    supabase
+      .rpc("confirmed_bookings_count", {
+        p_date: booking.event_date,
+        p_exclude_id: booking.id,
+      })
+      .then(({ data }) => setDateCapacityFull((data ?? 0) >= 3));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [booking?.id, booking?.status, booking?.event_date]);
+
   async function updateStatus(to: BookingStatus) {
     if (!booking) return;
+
+    if (to === "confirmed" && dateCapacityFull) {
+      toast.error(
+        "Tidak dapat mengonfirmasi: tanggal ini sudah punya 3 pesanan lain yang dikonfirmasi.",
+      );
+      return;
+    }
 
     if (to === "completed") {
       const hasUnpaid = invoices.some((inv) => inv.status !== "paid");
@@ -470,24 +492,31 @@ export default function AdminOrderDetailPage() {
         </CardHeader>
         <CardContent className="flex flex-wrap gap-2 pt-0">
           {isPending ? (
-            <div className="flex gap-2 w-full">
-              <Button
-                variant="destructive"
-                className="flex-1 font-semibold"
-                disabled={updatingStatus}
-                onClick={() => updateStatus("cancelled")}
-              >
-                {updatingStatus && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Tolak Pesanan
-              </Button>
-              <Button
-                className="flex-1 font-semibold bg-primary hover:bg-primary/95 text-primary-foreground"
-                disabled={updatingStatus}
-                onClick={() => updateStatus("confirmed")}
-              >
-                {updatingStatus && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Konfirmasi Pesanan
-              </Button>
+            <div className="flex flex-col gap-2 w-full">
+              <div className="flex gap-2 w-full">
+                <Button
+                  variant="destructive"
+                  className="flex-1 font-semibold"
+                  disabled={updatingStatus}
+                  onClick={() => updateStatus("cancelled")}
+                >
+                  {updatingStatus && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  Tolak Pesanan
+                </Button>
+                <Button
+                  className="flex-1 font-semibold bg-primary hover:bg-primary/95 text-primary-foreground"
+                  disabled={updatingStatus || dateCapacityFull}
+                  onClick={() => updateStatus("confirmed")}
+                >
+                  {updatingStatus && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  Konfirmasi Pesanan
+                </Button>
+              </div>
+              {dateCapacityFull && (
+                <p className="text-xs font-medium text-destructive">
+                  Tanggal ini sudah punya 3 pesanan lain yang dikonfirmasi. Tolak pesanan ini atau minta klien memilih tanggal lain.
+                </p>
+              )}
             </div>
           ) : isCloseable ? (
             <Button
