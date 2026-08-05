@@ -27,11 +27,14 @@ import { cn } from "@/lib/utils";
 import {
   BOOKING_STATUS_LABEL,
   BOOKING_STATUS_CLASS,
+  BOOKING_STATUS_DOT,
   formatTanggal,
 } from "@/lib/format";
-import type { Booking } from "@/types";
+import type { Booking, BookingStatus } from "@/types";
 
 const WEEKDAYS = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+
+type CalendarDay = { event_date: string; status: BookingStatus };
 
 export default function CalendarPage() {
   const { profile } = useAuth();
@@ -40,6 +43,7 @@ export default function CalendarPage() {
 
   const [cursor, setCursor] = useState(() => startOfMonth(new Date()));
   const [bookings, setBookings] = useState<Booking[]>([]);
+  const [allDays, setAllDays] = useState<CalendarDay[]>([]);
   const [selected, setSelected] = useState<Date | null>(null);
 
   useEffect(() => {
@@ -53,6 +57,13 @@ export default function CalendarPage() {
       .gte("event_date", from)
       .lte("event_date", to)
       .then(({ data }) => setBookings((data as unknown as Booking[]) ?? []));
+    // Jadwal semua klien (hanya tanggal + status, lewat RPC) supaya kalender
+    // menampilkan kepadatan booking secara transparan tanpa membocorkan
+    // detail booking milik klien lain (RLS bookings membatasi SELECT
+    // langsung ke baris milik sendiri).
+    supabase
+      .rpc("calendar_booking_days", { p_from: from, p_to: to })
+      .then(({ data }) => setAllDays((data as CalendarDay[]) ?? []));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile?.id, cursor]);
 
@@ -73,11 +84,25 @@ export default function CalendarPage() {
     return map;
   }, [bookings]);
 
+  const allDaysByDay = useMemo(() => {
+    const map = new Map<string, CalendarDay[]>();
+    for (const d of allDays) {
+      const arr = map.get(d.event_date) ?? [];
+      arr.push(d);
+      map.set(d.event_date, arr);
+    }
+    return map;
+  }, [allDays]);
+
   const today = startOfDay(new Date());
   const selectedKey = selected ? format(selected, "yyyy-MM-dd") : null;
   const selectedBookings = selectedKey
     ? (bookingsByDay.get(selectedKey) ?? [])
     : [];
+  const selectedAllDays = selectedKey
+    ? (allDaysByDay.get(selectedKey) ?? [])
+    : [];
+  const otherBookingsCount = selectedAllDays.length - selectedBookings.length;
 
   return (
     <div>
@@ -125,7 +150,8 @@ export default function CalendarPage() {
                 const isToday = isSameDay(day, today);
                 const isSelected = selected && isSameDay(day, selected);
                 const isPast = isBefore(day, today);
-                const hasBooking = bookingsByDay.has(key);
+                const dayEvents = allDaysByDay.get(key) ?? [];
+                const count = dayEvents.length;
 
                 return (
                   <button
@@ -133,7 +159,7 @@ export default function CalendarPage() {
                     type="button"
                     onClick={() => setSelected(day)}
                     className={cn(
-                      "relative flex aspect-square items-center justify-center rounded-lg text-sm transition-colors",
+                      "relative flex aspect-square flex-col items-center justify-center gap-1 rounded-lg text-sm transition-colors",
                       !inMonth && "text-muted-foreground/40",
                       isPast && "text-muted-foreground/50",
                       isSelected
@@ -143,14 +169,42 @@ export default function CalendarPage() {
                           : "hover:bg-muted",
                     )}
                   >
-                    {format(day, "d")}
-                    {hasBooking && !isSelected && (
-                      <span className="absolute bottom-1 size-1.5 rounded-full bg-primary" />
+                    <span>{format(day, "d")}</span>
+                    {count > 0 && (
+                      <span className="flex items-center gap-0.5">
+                        {dayEvents.slice(0, 3).map((d, i) => (
+                          <span
+                            key={i}
+                            className={cn(
+                              "size-1.5 rounded-full",
+                              isSelected
+                                ? "bg-primary-foreground"
+                                : BOOKING_STATUS_DOT[d.status],
+                            )}
+                          />
+                        ))}
+                        {count > 3 && (
+                          <span
+                            className={cn(
+                              "text-[9px] font-bold leading-none",
+                              isSelected
+                                ? "text-primary-foreground"
+                                : "text-muted-foreground",
+                            )}
+                          >
+                            +{count - 3}
+                          </span>
+                        )}
+                      </span>
                     )}
                   </button>
                 );
               })}
             </div>
+            <p className="text-xs text-muted-foreground">
+              Titik menunjukkan semua jadwal booking (milik semua klien) pada
+              tanggal tersebut.
+            </p>
           </CardContent>
         </Card>
 
@@ -179,7 +233,13 @@ export default function CalendarPage() {
                 </div>
               ) : (
                 <p className="text-sm text-muted-foreground">
-                  Tidak ada pesanan di tanggal ini.
+                  Tidak ada pesananmu di tanggal ini.
+                </p>
+              )}
+              {otherBookingsCount > 0 && (
+                <p className="text-xs text-muted-foreground">
+                  +{otherBookingsCount} pesanan klien lain terjadwal di
+                  tanggal ini.
                 </p>
               )}
               {!isBefore(selected, today) && (

@@ -23,6 +23,11 @@ import {
 import { formatRupiah } from "@/lib/format";
 import type { Package } from "@/types";
 
+const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"));
+const MINUTES = Array.from({ length: 60 }, (_, i) =>
+  String(i).padStart(2, "0"),
+);
+
 const LocationPicker = dynamic(
   () => import("@/components/map/location-picker"),
   {
@@ -45,6 +50,7 @@ export default function BookingForm() {
   );
   const [eventDate, setEventDate] = useState(searchParams.get("date") ?? "");
   const [eventTime, setEventTime] = useState("");
+  const [eventHour, eventMinute] = eventTime ? eventTime.split(":") : ["", ""];
   const [location, setLocation] = useState("");
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(
     null,
@@ -198,13 +204,40 @@ export default function BookingForm() {
           )}
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="time">Jam Mulai (opsional)</Label>
-          <Input
-            id="time"
-            type="time"
-            value={eventTime}
-            onChange={(e) => setEventTime(e.target.value)}
-          />
+          <Label htmlFor="time-hour">Jam Mulai (opsional, format 24 jam)</Label>
+          <div className="flex items-center gap-2">
+            <Select
+              value={eventHour}
+              onValueChange={(h) => setEventTime(`${h}:${eventMinute || "00"}`)}
+            >
+              <SelectTrigger id="time-hour" className="w-full">
+                <SelectValue placeholder="Jam" />
+              </SelectTrigger>
+              <SelectContent>
+                {HOURS.map((h) => (
+                  <SelectItem key={h} value={h}>
+                    {h}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <span className="text-muted-foreground">:</span>
+            <Select
+              value={eventMinute}
+              onValueChange={(m) => setEventTime(`${eventHour || "00"}:${m}`)}
+            >
+              <SelectTrigger id="time-minute" className="w-full">
+                <SelectValue placeholder="Menit" />
+              </SelectTrigger>
+              <SelectContent>
+                {MINUTES.map((m) => (
+                  <SelectItem key={m} value={m}>
+                    {m}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </div>
       </div>
 
